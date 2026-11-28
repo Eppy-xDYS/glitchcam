@@ -21,6 +21,9 @@ mkdir -p "$ROOT/DEBIAN" "$DEST/fonts" "$APPS/bin" "$APPS/applications" "$APPS/sh
 install -m 0755 glitchcam.py run-glitchcam.sh h264mosh.py clipenc.py "$DEST/"
 install -m 0644 glitch.py sensorbend.py icon.png splash.rgb565 README.md LICENSE "$DEST/"
 install -m 0644 fonts/* "$DEST/fonts/"
+# Ship the bytecode: the app runs as the normal user and can't write
+# __pycache__ here, and dpkg then owns (and removes) the .pyc files.
+python3 -m compileall -q "$DEST" >/dev/null
 ln -s ../apps/$PKG/run-glitchcam.sh "$APPS/bin/$PKG"
 install -m 0644 icon.png "$APPS/share/images/$PKG.png"
 install -m 0644 glitchcam.desktop "$APPS/applications/$PKG.desktop"
@@ -43,22 +46,13 @@ Description: Glitch camera for the M5Stack CardputerZero
  over I2C. Photos and clips go to ~/Pictures/GlitchCam.
 EOF
 
-cat >"$ROOT/DEBIAN/postinst" <<'EOF'
-#!/bin/sh
-set -e
-# The app runs as the normal user and can't write __pycache__ here.
-python3 -m compileall -q /usr/share/APPLaunch/apps/glitchcam >/dev/null 2>&1 || true
-exit 0
-EOF
-
 cat >"$ROOT/DEBIAN/prerm" <<'EOF'
 #!/bin/sh
 set -e
 pkill -f /usr/share/APPLaunch/apps/glitchcam/glitchcam.py 2>/dev/null || true
-rm -rf /usr/share/APPLaunch/apps/glitchcam/__pycache__
 exit 0
 EOF
-chmod 0755 "$ROOT/DEBIAN/postinst" "$ROOT/DEBIAN/prerm"
+chmod 0755 "$ROOT/DEBIAN/prerm"
 find "$ROOT" -type d -exec chmod 0755 {} +  # don't inherit a group-writable umask
 
 dpkg-deb --root-owner-group --build "$ROOT" "$DEB"
