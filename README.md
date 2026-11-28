@@ -21,19 +21,37 @@ All shot as stills on the CardputerZero, 820×616 straight from the sensor.
 
 ## Install / remove
 
+From the CardputerZero's Store, or from a `.deb` built from this checkout:
+
 ```bash
-sudo ./install.sh
+./build-deb.sh
+sudo apt install ./build/glitchcam_*_all.deb
 ```
+
+apt pulls in what it needs (picamera2, numpy, pillow, evdev, ffmpeg). To run
+straight from the checkout instead, without a package, use `sudo ./install.sh`.
 
 It shows up in the launcher as **GlitchCam**. If it doesn't, run
 `systemctl --user restart APPLaunch`.
 
 ```bash
-sudo /usr/share/APPLaunch/apps/glitchcam/uninstall.sh
+sudo apt remove glitchcam
 ```
 
-Uninstalling removes the app, its icon and its launcher entry. Your photos and
-clips in `~/Pictures/GlitchCam` are kept.
+(or `sudo /usr/share/APPLaunch/apps/glitchcam/uninstall.sh` if you used
+`install.sh`). Uninstalling removes the app, its icon and its launcher entry.
+Your photos and clips in `~/Pictures/GlitchCam` are kept.
+
+### Releasing to the Store
+
+1. Bump `version` in `app-builder.json`.
+2. On the device: `./build-deb.sh`, then test with `sudo apt install ./build/glitchcam_<version>_all.deb`.
+3. With [`czdev`](https://github.com/CardputerZero/AppBuilder): `czdev login` once, then
+   `czdev publish --deb build/glitchcam_<version>_all.deb` from this folder.
+
+The Store listing (summary, categories, permissions) is the `store` block of
+`app-builder.json`. Screenshots are 320×170 grabs of the screen, taken with
+`python3 store/fbgrab.py store/screenshots/N.png` while GlitchCam runs.
 
 ## Keys
 

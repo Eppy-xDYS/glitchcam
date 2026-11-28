@@ -9,9 +9,14 @@ if [ "$(id -u)" -ne 0 ]; then
     exit 1
 fi
 
+if dpkg -s glitchcam >/dev/null 2>&1; then
+    exec apt-get remove -y glitchcam
+fi
+
 pkill -f "$ROOT/apps/glitchcam/glitchcam.py" 2>/dev/null || true
 rm -f "$ROOT/applications/glitchcam.desktop"
 rm -f "$ROOT/share/images/glitchcam.png"
+rm -f "$ROOT/bin/glitchcam"
 rm -rf "$ROOT/apps/glitchcam"
 
 echo "GlitchCam removed. Photos/clips are still in ~/Pictures/GlitchCam (delete by hand if unwanted)."

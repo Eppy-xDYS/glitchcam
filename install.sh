@@ -12,6 +12,11 @@ if [ "$(id -u)" -ne 0 ]; then
     exit 1
 fi
 
+if dpkg -s glitchcam >/dev/null 2>&1; then
+    echo "GlitchCam is installed as a package; remove it first: sudo apt remove glitchcam" >&2
+    exit 1
+fi
+
 for dep in python3 ffmpeg; do
     command -v "$dep" >/dev/null || { echo "missing: $dep" >&2; exit 1; }
 done
@@ -32,6 +37,8 @@ python3 -m compileall -q "$DEST" >/dev/null
 
 install -m 0644 "$SRC/icon.png" "$ROOT/share/images/glitchcam.png"
 install -m 0644 "$SRC/glitchcam.desktop" "$ROOT/applications/glitchcam.desktop"
+mkdir -p "$ROOT/bin"
+ln -sfn ../apps/glitchcam/run-glitchcam.sh "$ROOT/bin/glitchcam"
 
 echo "GlitchCam installed in $DEST"
 echo "It should appear in the launcher now; if not: systemctl --user restart APPLaunch"
